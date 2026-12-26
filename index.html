@@ -3,13 +3,53 @@
 <head>
     <meta charset="utf-8">
     <title> Audio Visualizer </title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DynaPuff:wght@400..700&display=swap');
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0d1b2e;
+            color: white;
+            text-align: center;
+            font-family: 'DynaPuff', serif;
+            font-size: min(18px);
+            padding: 16px;
+            min-height: 100vh;
+
+        }
+
+        canvas#canvas {
+            display: block;
+            width: 100%;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.35);
+    
+        }
+
+        footer {
+            margin: 15px;
+        }
+    </style>
 </head>
 <body>
-    <input type="file" id="audio" accept="audio/*">
-    <audio id="audio" controls></audio>
-    
-    <canvas id="canvas" width="800" height="300"></canvas>
 
+    
+    <canvas id="canvas" width="1800" height="600"></canvas>
+
+    <input type="file" id="file" accept="audio/*">
+    <audio id="audio" controls></audio>
     <script>
         const file = document.getElementById("file");
         const audio = document.getElementById("audio");
@@ -38,9 +78,9 @@
                 source.connect(analyzer);
                 analyzer.connect(audioCtx.destination);
 
-                analyzer.fftSize = 128; // fft mentioned w
-
-                data = Uint8Array(analyzer.frequencyBinCount); //array of freuqncies
+                analyzer.fftSize = 256; // fft mentioned w
+                analyzer.smoothingTimeConstant = 0.75;
+                data = new Uint8Array(analyzer.frequencyBinCount); //array of freuqncies
 
                 console.log(data);
                 draw();
@@ -53,12 +93,16 @@
             analyzer.getByteFrequencyData(data);
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             
-            const barWidth = canvas.width / canvas.length;
-
+            const barWidth = canvas.width / data.length;
+            
+            
             for (let i = 0; i < data.length; i++) {
-                const height = data[i];
+                const amp = data[i];
+                const height = (amp / 255) * canvas.height;
+                const hue = 240 - (amp / 255) * 240;
 
-                ctx.filRect(
+                ctx.fillStyle = `hsl(${hue}, 80%, 60%)`;
+                ctx.fillRect(
                     i * barWidth,
                     canvas.height - height,
                     barWidth - 1,
@@ -68,7 +112,8 @@
             requestAnimationFrame(draw);
         }
     </script>
+    <footer>Made on December 22, 2026 for Hackclub Advent Day 8</footer>
 </body>
 
-<footer>Made on December 22, 2026 for Hackclub Advent Day 8</footer>
+
 </html>
